@@ -575,6 +575,11 @@ body.rv-body {
   line-height: 1.4;
 }
 
+/* 仅 PDF / 打印：SPEC 一行摘要（屏显仍用五步卡片） */
+.rv-ai-spec-print {
+  display: none;
+}
+
 .rv-pipe-card {
   flex: 1 1 auto;
   min-width: 0;
@@ -965,10 +970,12 @@ body.rv-body {
   }
 }
 
-/* ══════════════ 打印 / 导出 PDF ══════════════ */
+/* ══════════════ 打印 / 导出 PDF ══════════════
+   目标：2 页 A4，内容完整，字号阶梯清晰，板块有呼吸感。
+   工作流：主链路 + SPEC 双套步骤完整保留（含说明）。 */
 @page {
   size: A4;
-  margin: 7mm 9mm;
+  margin: 12mm 13mm;
 }
 
 @media print {
@@ -986,200 +993,204 @@ body.rv-body {
     padding: 0;
     border-radius: 0;
     box-shadow: none !important;
-    font-size: 8pt;
-    line-height: 1.36;
+    font-size: 9pt;
+    line-height: 1.5;
   }
+
+  /* —— 页眉 —— */
   .rv-head {
-    padding-bottom: 5px;
+    padding-bottom: 10px;
   }
   .rv-name {
-    font-size: 20pt;
+    font-size: 23pt;
+    letter-spacing: -0.02em;
   }
   .rv-role {
-    font-size: 9.5pt;
+    font-size: 10.2pt;
   }
   .rv-target {
-    margin-top: 7px;
+    margin-top: 9px;
   }
   .rv-meta {
-    margin-top: 5px;
+    margin-top: 7px;
   }
   .rv-cta {
-    margin-top: 5px;
-    padding: 5px 8px;
+    margin-top: 9px;
+    padding: 9px 12px;
   }
-  .rv-cta-go {
-    display: none !important;
-  }
+
+  /* —— 章节节奏 —— */
   .rv-sec {
-    margin-top: 5px;
+    margin-top: 13px;
   }
   .rv-sec:first-of-type {
-    margin-top: 4px;
+    margin-top: 11px;
   }
   .rv-sec-head {
-    margin-bottom: 3px;
-    padding-bottom: 1px;
-  }
-  .rv-job {
-    padding-bottom: 3px;
-    margin-bottom: 3px;
-    padding-left: 92px;
-  }
-  .rv-job-time {
-    width: 88px;
-  }
-  .rv-list {
-    gap: 0;
-  }
-  .rv-list li {
-    line-height: 1.34;
-  }
-  .rv-job-sub {
-    margin-bottom: 2px;
-  }
-  .rv-strengths {
-    gap: 3px 10px;
-  }
-  .rv-strengths b {
-    margin-bottom: 0;
-  }
-  .rv-strengths span {
-    line-height: 1.32;
-  }
-  .rv-strengths li::before {
-    width: 13px;
-    height: 13px;
-    font-size: 6.5pt;
-  }
-  .rv-ai {
-    padding: 5px 6px 5px;
-    border-radius: 6px;
-    break-inside: auto;
-  }
-  .rv-ai-lead {
-    margin-bottom: 4px;
-    font-size: 7.2pt;
-  }
-  .rv-ai-branch {
-    margin-top: 4px;
-    padding-top: 4px;
-  }
-  .rv-ai-branch-head {
-    margin-bottom: 3px;
-    gap: 4px 6px;
-  }
-  .rv-pipe-icon {
-    display: none !important;
-  }
-  .rv-pipe-top {
-    margin-bottom: 0;
-  }
-  .rv-pipe-card {
-    padding: 3px 4px 4px;
-    gap: 0;
-    border-radius: 4px;
-  }
-  .rv-pipe-card strong {
-    font-size: 7.2pt;
-  }
-  .rv-pipe-card p {
-    font-size: 6.6pt;
-    line-height: 1.28;
-  }
-  .rv-pipe-badge {
-    font-size: 6.5pt;
-    padding: 0 3px;
-    line-height: 1.4;
-  }
-  .rv-pipe-arrow {
-    flex-basis: 8px;
-  }
-  .rv-pipe-step:last-child::after {
-    flex-basis: 8px;
-  }
-  .rv-ai-out {
-    display: none !important;
-  }
-  .rv-skills {
-    gap: 1px;
-  }
-  .rv-skill-row {
-    gap: 5px;
-    grid-template-columns: 36px 1fr;
-  }
-  .rv-skill-key {
-    font-size: 7pt;
-  }
-  .rv-skill-val {
-    font-size: 7pt;
-    line-height: 1.28;
-  }
-  .rv-compact {
-    gap: 0;
-  }
-  .rv-edu {
-    margin-top: 0;
-    font-size: 7.2pt;
-  }
-  .rv-sec:last-of-type {
-    margin-top: 3px;
-  }
-  .rv-sec:last-of-type .rv-sec-head {
-    margin-bottom: 1px;
-    padding-bottom: 0;
-  }
-  .rv-sec[data-track-section="技能矩阵"] {
-    margin-top: 4px;
+    margin-bottom: 7px;
+    padding-bottom: 4px;
   }
   .rv-sec-en,
   .rv-sec-tail {
+    display: inline !important;
+  }
+
+  /* —— 核心优势 —— */
+  .rv-strengths {
+    gap: 7px 16px;
+  }
+  .rv-strengths b {
+    margin-bottom: 1px;
+    font-size: 9pt;
+  }
+  .rv-strengths span {
+    font-size: 8.2pt;
+    line-height: 1.45;
+  }
+  .rv-strengths li::before {
+    width: 14px;
+    height: 14px;
+    font-size: 7pt;
+  }
+
+  /* —— 工作流：双链路完整 —— */
+  .rv-ai {
+    padding: 9px 10px 8px;
+    border-radius: 8px;
+  }
+  .rv-ai-lead {
+    margin-bottom: 6px;
+    font-size: 8pt;
+  }
+  .rv-ai-spec-print {
     display: none !important;
   }
-  .rv-job-sub {
-    font-size: 6.8pt;
-    line-height: 1.28;
-    margin-bottom: 1px;
+  .rv-pipe-icon {
+    display: none !important; /* 打印去图标，留出文字呼吸 */
   }
-  .rv-compact li {
-    font-size: 6.8pt;
-    line-height: 1.24;
-    grid-template-columns: 86px 1fr;
-    gap: 6px;
+  .rv-pipe-card {
+    padding: 7px 8px 8px;
+    gap: 2px;
+    border-radius: 6px;
   }
-  .rv-compact .ct {
-    font-size: 6.5pt;
-  }
-  .rv-list li {
-    font-size: 7.6pt;
-    line-height: 1.3;
+  .rv-pipe-card strong {
+    font-size: 8.2pt;
   }
   .rv-pipe-card p {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 7.3pt;
+    line-height: 1.38;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
   }
-
-  /* 打印时收敛阴影，避免灰度扫描发灰 */
-  .rv-cta,
-  .rv-ai,
-  .rv-pipe-card,
+  .rv-pipe-badge {
+    font-size: 7.2pt;
+  }
+  .rv-pipe-arrow {
+    flex-basis: 14px;
+  }
+  .rv-pipe-step:last-child::after {
+    flex-basis: 14px;
+  }
+  .rv-ai-branch {
+    margin-top: 8px;
+    padding-top: 7px;
+  }
+  .rv-ai-branch-head {
+    margin-bottom: 6px;
+  }
+  .rv-ai-branch-note {
+    display: inline !important;
+  }
+  .rv-ai-out {
+    display: flex !important;
+    margin-top: 8px;
+    padding-top: 7px;
+    gap: 4px 6px;
+  }
   .rv-ai-out-chip {
-    box-shadow: none !important;
+    padding: 2px 8px;
   }
 
+  /* —— 经历 —— */
+  .rv-job {
+    padding-bottom: 9px;
+    margin-bottom: 10px;
+    padding-left: 108px;
+  }
+  /* 当前经历尽量留在第 1 页，与工作流形成完整叙事 */
+  .rv-job.is-current {
+    break-inside: avoid;
+    break-before: avoid;
+  }
+  .rv-job-time {
+    width: 98px;
+  }
+  .rv-job-org {
+    font-size: 10pt;
+  }
+  .rv-job-sub {
+    font-size: 8.2pt;
+    line-height: 1.45;
+    margin-bottom: 4px;
+  }
+  .rv-list {
+    gap: 3px;
+  }
+  .rv-list li {
+    font-size: 8.6pt;
+    line-height: 1.48;
+  }
+  .rv-compact {
+    gap: 3px;
+  }
+  .rv-compact li {
+    font-size: 8.2pt;
+    line-height: 1.45;
+    grid-template-columns: 96px 1fr;
+    gap: 10px;
+  }
+  .rv-compact .ct {
+    font-size: 7.6pt;
+  }
+
+  /* —— 技能 / 教育 —— */
+  .rv-skills {
+    gap: 6px;
+  }
+  .rv-skill-row {
+    gap: 11px;
+    grid-template-columns: 48px 1fr;
+  }
+  .rv-skill-key,
+  .rv-skill-val {
+    font-size: 8.4pt;
+  }
+  .rv-skill-val {
+    line-height: 1.48;
+  }
+  .rv-edu {
+    margin-top: 4px;
+    font-size: 9pt;
+  }
+
+  /* 分页：经历条目尽量不拆；工作流允许与后续经历同页衔接 */
+  .rv-job,
   .rv-strengths li,
   .rv-skill-row,
   .rv-compact li,
   .rv-pipe-card {
     break-inside: avoid;
   }
-  .rv-job {
-    break-inside: auto;
-  }
   .rv-sec-head,
   .rv-job-head {
     break-after: avoid;
+  }
+  .rv-cta,
+  .rv-ai,
+  .rv-pipe-card,
+  .rv-ai-out-chip {
+    box-shadow: none !important;
   }
   a {
     color: inherit !important;
