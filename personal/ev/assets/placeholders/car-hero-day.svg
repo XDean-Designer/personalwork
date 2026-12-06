@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0%" stop-color="#f2f5f8"/>
+      <stop offset="45%" stop-color="#dde5ec"/>
+      <stop offset="100%" stop-color="#c5d0da"/>
+    </linearGradient>
+    <linearGradient id="car" x1="0" y1="0" x2="1" y2="0.15">
+      <stop offset="0%" stop-color="#7f8c98"/>
+      <stop offset="40%" stop-color="#e9eef3"/>
+      <stop offset="100%" stop-color="#5f6c78"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a8bdd0" stop-opacity=".5"/>
+      <stop offset="100%" stop-color="#5a7084" stop-opacity=".22"/>
+    </linearGradient>
+    <radialGradient id="floor" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000" stop-opacity=".14"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#g)"/>
+  <ellipse cx="600" cy="700" rx="420" ry="40" fill="url(#floor)"/>
+  <path d="M180 620 C260 510 360 445 470 422 L620 396 C760 380 880 396 970 455 L1090 560 C1115 585 1120 610 1088 628 L205 655 C160 642 145 630 180 620Z" fill="url(#car)"/>
+  <path d="M490 424 L575 320 L790 320 L885 428Z" fill="#c9d3dc"/>
+  <path d="M580 325 L785 325 L840 415 L525 415Z" fill="url(#glass)"/>
+  <path d="M220 590 L310 520 L410 500" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2.5"/>
+  <circle cx="380" cy="645" r="52" fill="#12171c"/>
+  <circle cx="380" cy="645" r="32" fill="#3a444e"/>
+  <circle cx="380" cy="645" r="14" fill="#9aa6b2"/>
+  <circle cx="920" cy="640" r="52" fill="#12171c"/>
+  <circle cx="920" cy="640" r="32" fill="#3a444e"/>
+  <circle cx="920" cy="640" r="14" fill="#9aa6b2"/>
+  <path d="M1045 580 L1080 580" stroke="#12c48a" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+</svg>

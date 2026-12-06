@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="ng" x1="0.15" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#0a1018"/>
+      <stop offset="100%" stop-color="#141c26"/>
+    </linearGradient>
+    <linearGradient id="ncar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1a242e"/>
+      <stop offset="42%" stop-color="#4a5866"/>
+      <stop offset="100%" stop-color="#121a22"/>
+    </linearGradient>
+    <radialGradient id="amb" cx="55%" cy="40%" r="50%">
+      <stop offset="0%" stop-color="#2ad49a" stop-opacity=".16"/>
+      <stop offset="55%" stop-color="#9eb8d4" stop-opacity=".06"/>
+      <stop offset="100%" stop-color="#c9b4cc" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#ng)"/>
+  <ellipse cx="620" cy="480" rx="460" ry="200" fill="url(#amb)"/>
+  <ellipse cx="600" cy="700" rx="400" ry="34" fill="#2ad49a" opacity=".07"/>
+  <path d="M180 620 C260 510 360 445 470 422 L620 396 C760 380 880 396 970 455 L1090 560 C1115 585 1120 610 1088 628 L205 655 C160 642 145 630 180 620Z" fill="url(#ncar)" stroke="#2ad49a" stroke-opacity=".2" stroke-width="1"/>
+  <path d="M490 424 L575 320 L790 320 L885 428Z" fill="#182028"/>
+  <path d="M580 325 L785 325 L840 415 L525 415Z" fill="#2ad49a" opacity=".07"/>
+  <circle cx="380" cy="645" r="52" fill="#070a0e"/>
+  <circle cx="380" cy="645" r="32" fill="#1a242e" stroke="#9eb8d4" stroke-width="1.5" stroke-opacity=".45"/>
+  <circle cx="920" cy="640" r="52" fill="#070a0e"/>
+  <circle cx="920" cy="640" r="32" fill="#1a242e" stroke="#c9b4cc" stroke-width="1.5" stroke-opacity=".3"/>
+  <path d="M1045 580 L1080 580" stroke="#2ad49a" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+</svg>
