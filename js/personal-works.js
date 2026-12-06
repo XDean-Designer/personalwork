@@ -18,7 +18,9 @@
   const qrBtn = viewer.querySelector("[data-pw-qr]");
   const qrPop = viewer.querySelector(".pw-qr-pop");
   const qrBox = viewer.querySelector(".pw-qr-box");
+  const retryBtn = viewer.querySelector("[data-pw-retry]");
   const src = showcase.dataset.pwSrc;
+  const LOAD_TIMEOUT = 15000;
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
@@ -137,14 +139,26 @@
     if (frameReady && frame.dataset.url === url) return frameReady;
     frame.dataset.url = url;
     frame.dataset.loaded = "";
+    viewer.classList.remove("is-failed");
     frameReady = new Promise((resolve) => {
+      /* 弱网 / 网络受限（如微信内置浏览器）时兜底：超时或页面不是原型，则显示重试 */
+      const timer = setTimeout(() => {
+        if (frame.dataset.url !== url || frame.dataset.loaded) return;
+        viewer.classList.add("is-failed");
+        resolve();
+      }, LOAD_TIMEOUT);
       frame.addEventListener("load", () => {
+        clearTimeout(timer);
+        if (frame.dataset.url !== url) return resolve();
         frame.dataset.loaded = "1";
+        let ok = false;
         try {
+          ok = !!frame.contentDocument.querySelector(".phone");
           frame.contentWindow.addEventListener("keydown", (e) => {
             if (e.key === "Escape") close();
           });
-        } catch (err) { /* 跨域时忽略 */ }
+        } catch (err) { ok = true; /* 跨域时无法检查，按已加载处理 */ }
+        viewer.classList.toggle("is-failed", !ok);
         resolve();
       }, { once: true });
     });
@@ -156,8 +170,16 @@
     frameReady = null;
     frame.dataset.url = "";
     frame.dataset.loaded = "";
+    viewer.classList.remove("is-failed");
     frame.removeAttribute("src");
   }
+
+  /* 重试：重新加载原型并重走启动页 */
+  function retryFrame() {
+    unloadFrame();
+    loadFrame();
+  }
+  retryBtn?.addEventListener("click", retryFrame);
 
   /* 悬停预载可能已播完启动页，交接时重播，保证每次都是「加载页 → 首页」 */
   function replayBoot() {

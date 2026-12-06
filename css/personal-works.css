@@ -576,6 +576,42 @@
 }
 .pw-viewer.is-live .pw-viewer-body iframe { opacity: 1; }
 
+/* 加载失败兜底：超时或页面异常时覆盖在 iframe 上方 */
+.pw-fail {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: none;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+  background: rgba(8, 9, 11, 0.94);
+}
+.pw-fail p { display: grid; gap: 8px; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; }
+.pw-fail p b { color: var(--text); font-size: 1rem; font-weight: 650; }
+.pw-viewer.is-failed .pw-fail { display: grid; }
+.pw-viewer.is-failed .pw-viewer-body iframe { opacity: 0; }
+.pw-fail-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.pw-fail-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 650;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.08);
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+}
+.pw-fail-btn.is-primary { color: #04140e; background: linear-gradient(135deg, #5ef0bd, var(--pw-accent, #2ad49a)); }
+.pw-fail-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
 .pw-fly {
   position: fixed;
   z-index: 4;
