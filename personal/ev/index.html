@@ -44,7 +44,7 @@
   --island-text: #f4f7f9;
   --tab-bg: rgba(255,255,255,.58);
   --tab-edge: linear-gradient(180deg, rgba(255,255,255,.95) 0%, rgba(255,255,255,.35) 45%, rgba(12,18,24,.08) 100%);
-  --tab-shadow: 0 14px 34px rgba(12,18,24,.12), 0 2px 6px rgba(12,18,24,.05), inset 0 1px 0 rgba(255,255,255,.7);
+  --tab-shadow: 0 20px 44px rgba(12,18,24,.16), 0 4px 12px rgba(12,18,24,.08), inset 0 1px 0 rgba(255,255,255,.7);
   --dock-bg: rgba(255,255,255,.78);
   --shadow-sm: 0 2px 8px rgba(12,18,24,.04);
   --shadow: 0 10px 32px rgba(12,18,24,.08);
@@ -95,7 +95,7 @@ html[data-theme="night"] {
   --island-text: #eef3f7;
   --tab-bg: rgba(14,20,28,.55);
   --tab-edge: linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.06) 50%, rgba(255,255,255,.1) 100%);
-  --tab-shadow: 0 18px 40px rgba(0,0,0,.45), 0 2px 8px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.08);
+  --tab-shadow: 0 22px 48px rgba(0,0,0,.5), 0 4px 12px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.08);
   --dock-bg: rgba(12,16,22,.78);
   --shadow-sm: 0 2px 8px rgba(0,0,0,.25);
   --shadow: 0 14px 40px rgba(0,0,0,.4);
@@ -231,6 +231,7 @@ html.capture-figma .phone { border: 0 !important; }
 html[data-booting="1"] .app,
 html[data-booting="1"] .status-bar,
 html[data-booting="1"] .island,
+html[data-booting="1"] .tab-scrim,
 html[data-booting="1"] .tabbar,
 html[data-booting="1"] .overlay-root,
 html[data-booting="1"] .home-indicator {
@@ -387,6 +388,12 @@ html[data-tab="on"] .view:not(.home-view) { padding-bottom: 118px; }
   display: grid; grid-template-columns: repeat(4,1fr); z-index: 30;
   box-shadow: var(--tab-shadow);
   transition: opacity .28s, transform .4s cubic-bezier(.32,.72,0,1);
+}
+.tab-scrim {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 150px; z-index: 29;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--bg) 0%, var(--bg) 30%, transparent 100%);
+  transition: opacity .28s;
 }
 .tabbar::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
@@ -1778,6 +1785,7 @@ html.capture-figma .home-dock-wrap { margin: -72px 20px 0 !important; }
 html.capture-figma [data-parallax] { transform: none !important; }
 html.capture-figma .home-hero { --hero-cover: 0 !important; }
 html.capture-figma .home-lower { padding-bottom: 28px !important; }
+html.capture-figma .tab-scrim { display: none !important; }
 html.capture-figma .tabbar {
   position: relative !important;
   left: auto !important;
@@ -2543,6 +2551,7 @@ html.capture-figma[data-booting="1"] .home-indicator {
 
         </div>
 
+        <div class="tab-scrim" aria-hidden="true"></div>
         <nav class="tabbar" id="tabbar">
           <button class="tab active" data-tab="home"><span class="tab-ico" aria-hidden="true"><svg class="ico-line" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 01-1 1h-5v-6H10v6H5a1 1 0 01-1-1v-9.5z"/></svg><svg class="ico-fill" width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3.66667 9.625L11 3.66667L18.3333 9.625V18.3333C18.3333 18.5764 18.2368 18.8096 18.0648 18.9815C17.8929 19.1534 17.6598 19.25 17.4167 19.25H12.8333V13.75H9.16667V19.25H4.58333C4.34022 19.25 4.10706 19.1534 3.93515 18.9815C3.76324 18.8096 3.66667 18.5764 3.66667 18.3333V9.625Z" fill="currentColor" stroke="currentColor" stroke-width="1.55833"/></svg></span>首页</button>
           <button class="tab" data-tab="charge"><span class="tab-ico" aria-hidden="true"><svg class="ico-line" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg><svg class="ico-fill" width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11.9167 1.83333L3.66667 12.8333H10.0833L9.16667 20.1667L17.4167 9.16667H11L11.9167 1.83333Z" fill="currentColor" stroke="currentColor" stroke-width="1.55833"/></svg></span>充电</button>
