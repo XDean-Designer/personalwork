@@ -229,8 +229,8 @@ html.capture-figma .phone { border: 0 !important; }
 html[data-booting="1"] .app,
 html[data-booting="1"] .status-bar,
 html[data-booting="1"] .island,
-html[data-booting="1"] .tab-scrim,
 html[data-booting="1"] .tabbar,
+html[data-booting="1"] .tab-scrim,
 html[data-booting="1"] .overlay-root,
 html[data-booting="1"] .home-indicator {
   opacity: 0;
@@ -1623,8 +1623,8 @@ html[data-theme="night"] .haptic-flash { background: rgba(46,230,168,.06); }
   .stage-brand { position: static; text-align: center; width: 100%; margin-bottom: 4px; }
 }
 /* Desktop: shrink the phone to fit short viewports (e.g. embedded iframe) */
-html:not(.is-mobile):not(.capture-figma) .phone-wrap { height: calc(844px * var(--desk-scale, 1)); }
-html:not(.is-mobile):not(.capture-figma) .phone { transform: scale(var(--desk-scale, 1)); transform-origin: top center; }
+html:not(.is-mobile):not(.capture-figma):not(.capture-screen) .phone-wrap { height: calc(844px * var(--desk-scale, 1)); }
+html:not(.is-mobile):not(.capture-figma):not(.capture-screen) .phone { transform: scale(var(--desk-scale, 1)); transform-origin: top center; }
 @media (max-width: 960px) {
   html:not(.is-mobile) body { overflow-y: auto; }
 }
@@ -1783,7 +1783,6 @@ html.capture-figma .home-dock-wrap { margin: -72px 20px 0 !important; }
 html.capture-figma [data-parallax] { transform: none !important; }
 html.capture-figma .home-hero { --hero-cover: 0 !important; }
 html.capture-figma .home-lower { padding-bottom: 28px !important; }
-html.capture-figma .tab-scrim { display: none !important; }
 html.capture-figma .tabbar {
   position: relative !important;
   left: auto !important;
@@ -1795,6 +1794,7 @@ html.capture-figma .tabbar {
   pointer-events: auto !important;
 }
 html.capture-figma .page-watermark { display: none !important; }
+html.capture-figma .tab-scrim { display: none !important; }
 html.capture-figma .overlay-root { display: none !important; }
 html.capture-figma .boot-splash { display: none !important; }
 html.capture-figma[data-booting="1"] .app,
@@ -1806,6 +1806,40 @@ html.capture-figma[data-booting="1"] .home-indicator {
   opacity: 1 !important;
   pointer-events: auto !important;
 }
+
+/* Figma capture, single screen: real 390×844 layout without device chrome */
+html.capture-screen,
+html.capture-screen body {
+  margin: 0 !important;
+  overflow: hidden !important;
+  background: var(--bg) !important;
+}
+html.capture-screen .stage-brand,
+html.capture-screen .demo-nav,
+html.capture-screen .anno-col,
+html.capture-screen .phone-key,
+html.capture-screen .page-watermark,
+html.capture-screen .overlay-root,
+html.capture-screen .boot-splash { display: none !important; }
+html.capture-screen .stage {
+  display: block !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  background: none !important;
+}
+html.capture-screen .phone-wrap { display: block !important; }
+html.capture-screen .phone {
+  width: 390px !important;
+  height: 844px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  background: none !important;
+  transform: none !important;
+  margin: 0 !important;
+}
+html.capture-screen .phone-screen { border-radius: 0 !important; }
 </style>
 </head>
 <body>
@@ -3675,12 +3709,15 @@ html.capture-figma[data-booting="1"] .home-indicator {
   }
 
   async function boot() {
-    const cap = new URLSearchParams(location.search).get("capture");
+    const capParams = new URLSearchParams(location.search);
+    const cap = capParams.get("capture");
     if (cap) {
       window.__FIGMA_CAPTURE__ = true;
-      document.documentElement.classList.add("capture-figma");
+      document.documentElement.classList.add(capParams.get("frame") === "screen" ? "capture-screen" : "capture-figma");
       document.documentElement.removeAttribute("data-booting");
       $("#bootSplash")?.remove();
+      const capTheme = capParams.get("theme");
+      if (capTheme === "day" || capTheme === "night") store.theme = capTheme;
     }
     setTheme(store.theme, { silent: true });
 
@@ -3691,7 +3728,7 @@ html.capture-figma[data-booting="1"] .home-indicator {
     }
 
     initAssets(); bind();
-    store._rangeEnterUntil = performance.now() + 1200; /* avoid syncHome flashing final km before enter count-up */
+    if (!window.__FIGMA_CAPTURE__) store._rangeEnterUntil = performance.now() + 1200; /* avoid syncHome flashing final km before enter count-up */
     syncHome(); syncClimateUI(); bindParallax();
     const tick = () => { $("#clock").textContent = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); };
     tick(); setInterval(tick, 30000);
