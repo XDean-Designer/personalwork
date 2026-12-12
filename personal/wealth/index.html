@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-booting="1">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="theme-color" content="#FFFFFF" />
+<title>DeanX 理财 · Wealth</title>
+<link href="assets/fonts/fonts.css" rel="stylesheet" />
+<link rel="stylesheet" href="assets/css/app.css?v=acw5" />
+</head>
+<body>
+<div class="stage-brand">
+  <div class="mark"><svg class="dx-logo" viewBox="0 0 16 16" aria-hidden="true"><defs><linearGradient id="dxLgStage" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3E1B6"/><stop offset=".55" stop-color="#D4B47A"/><stop offset="1" stop-color="#A9863F"/></linearGradient></defs><path fill="url(#dxLgStage)" fill-rule="evenodd" d="M2.8 2.4h5a5.6 5.6 0 0 1 0 11.2h-5z M8 5.1a2.9 2.9 0 1 0 0 5.8a2.9 2.9 0 1 0 0-5.8z"/><circle cx="8" cy="8" r="1.25" fill="url(#dxLgStage)"/></svg></div>
+  <div><div class="logo">DeanX 理财</div><div class="sub">Wealth · Product UI Prototype</div></div>
+</div>
+
+<div class="site-nav-scrim" id="siteNavScrim" aria-hidden="true"></div>
+
+<div class="stage">
+  <nav class="demo-nav" id="siteNav" aria-label="演示导航"></nav>
+
+  <div class="phone-wrap">
+    <div class="phone" id="frame">
+      <i class="phone-key mute" aria-hidden="true"></i>
+      <i class="phone-key vol-up" aria-hidden="true"></i>
+      <i class="phone-key vol-down" aria-hidden="true"></i>
+      <i class="phone-key power" aria-hidden="true"></i>
+      <div class="screen" id="screen">
+        <div class="statusbar" id="statusbar">
+          <span class="t num">20:41</span>
+          <span class="icons">
+            <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.6c2.3 0 4.4.9 5.9 2.4l1.1-1.1A9.9 9.9 0 0 0 8 1 9.9 9.9 0 0 0 1 3.9L2.1 5A8.3 8.3 0 0 1 8 2.6zm0 3.2c1.4 0 2.7.6 3.6 1.5l1.1-1.1A6.6 6.6 0 0 0 8 4.2c-1.8 0-3.5.7-4.7 2l1.1 1.1c.9-.9 2.2-1.5 3.6-1.5zm0 3.2c-.6 0-1.1.2-1.5.6L8 11.1l1.5-1.5c-.4-.4-.9-.6-1.5-.6z"/></svg>
+            <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2" fill="currentColor"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill="currentColor" opacity=".45"/></svg>
+          </span>
+        </div>
+        <div class="island" id="island"></div>
+
+        <div class="boot-splash" id="bootSplash" role="status" aria-live="polite" aria-busy="true">
+          <div class="boot-glow" aria-hidden="true"></div>
+          <div class="boot-core">
+            <div class="boot-ring" style="--boot-pct: 0">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <defs>
+                  <linearGradient id="bootGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#D4B878"/>
+                    <stop offset="100%" stop-color="#C9A86A"/>
+                  </linearGradient>
+                </defs>
+                <circle class="boot-track" cx="60" cy="60" r="54"/>
+                <circle class="boot-prog" cx="60" cy="60" r="54"/>
+              </svg>
+              <div class="boot-orbit" aria-hidden="true"></div>
+              <div class="boot-mark">DeanX</div>
+            </div>
+            <div class="boot-brand">DeanX 理财</div>
+            <div class="boot-status">WEALTH</div>
+            <div class="boot-sub" id="bootHint">正在同步资产数据</div>
+            <div class="boot-pct"><span class="n" id="bootPct">0</span>%</div>
+          </div>
+        </div>
+
+        <div class="tabs-wrap" id="tabsWrap">
+          <section class="tab-page on" id="tab-home"></section>
+          <section class="tab-page" id="tab-assets"></section>
+          <section class="tab-page" id="tab-discover"></section>
+          <section class="tab-page" id="tab-me"></section>
+          <nav class="tabbar" id="tabbar" aria-label="主导航"></nav>
+        </div>
+
+        <div id="pageLayer"></div>
+        <div id="overlayLayer"></div>
+        <div id="sheetLayer"><div class="scrim" id="sheetScrim" data-act="sheetscrim"></div></div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <div class="home-ind" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="anno-col" id="annoCol"></aside>
+</div>
+
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/lightweight-charts.min.js"></script>
+<script src="assets/js/data.js?v=acw"></script>
+<script src="assets/js/charts.js?v=acw"></script>
+<script src="assets/js/app.js?v=acw"></script>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var cap = params.get('capture');
+  if (!cap) return;
+  /* pwcover: homepage showcase — same screen-only path as DeanX 车联 (frame=screen) */
+  if (cap === 'pwcover') {
+    document.documentElement.classList.add('capture-screen');
+    document.documentElement.classList.remove('capture-figma', 'is-mobile');
+    document.documentElement.removeAttribute('data-booting');
+    return;
+  }
+  document.documentElement.classList.add('capture-figma');
+  function clickAct(sel) {
+    var el = document.querySelector(sel);
+    if (el) el.click();
+  }
+  function showTab(tab) {
+    document.querySelectorAll('.tab-page').forEach(function (p) { p.classList.remove('on'); });
+    var page = document.getElementById('tab-' + tab);
+    if (page) page.classList.add('on');
+    var tb = document.getElementById('tabbar');
+    if (tb) {
+      tb.querySelectorAll('.tb').forEach(function (b) {
+        b.classList.toggle('on', b.getAttribute('data-tab') === tab);
+      });
+    }
+    try {
+      var btn = document.querySelector('.tb[data-tab="' + tab + '"]');
+      if (btn) btn.click();
+    } catch (e) {}
+  }
+  function unwrapCarousels() {
+    document.querySelectorAll('.hscroll, .feat').forEach(function (el) {
+      el.classList.add('capture-stack');
+    });
+  }
+  function expandHeight(rootSel) {
+    var root = document.querySelector(rootSel) || document.getElementById('tab-home');
+    var screen = document.getElementById('screen');
+    var frame = document.getElementById('frame');
+    var wrap = document.querySelector('.phone-wrap');
+    if (wrap) wrap.style.setProperty('--fit', '1');
+    if (!root || !screen) return;
+    root.style.height = 'auto';
+    root.style.overflow = 'visible';
+    var h = Math.ceil(Math.max(root.scrollHeight, root.offsetHeight, screen.clientHeight) + 8);
+    screen.style.height = h + 'px';
+    if (frame) frame.style.height = h + 'px';
+    document.documentElement.style.height = 'auto';
+    document.body.style.height = 'auto';
+  }
+  function prep() {
+    if (cap === 'brief') {
+      showTab('home');
+      setTimeout(function () { clickAct('[data-act="brief"]'); }, 200);
+      setTimeout(function () { expandHeight('.brief'); }, 900);
+      setTimeout(function () { expandHeight('.brief'); }, 1800);
+      return;
+    }
+    if (cap === 'discover') {
+      showTab('discover');
+      unwrapCarousels();
+      setTimeout(function () { expandHeight('#tab-discover'); }, 700);
+      setTimeout(function () { expandHeight('#tab-discover'); }, 1600);
+      setTimeout(function () { expandHeight('#tab-discover'); }, 2800);
+      return;
+    }
+    showTab('home');
+    unwrapCarousels();
+    expandHeight('#tab-home');
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      setTimeout(prep, 600);
+      setTimeout(prep, 1600);
+      setTimeout(prep, 2800);
+    });
+  } else {
+    setTimeout(prep, 600);
+    setTimeout(prep, 1600);
+    setTimeout(prep, 2800);
+  }
+})();
+</script>
+<script>
+(function () {
+  var root = document.documentElement;
+  function fitDesk() {
+    if (root.classList.contains('is-mobile') || root.classList.contains('capture-figma') || root.classList.contains('capture-screen')) return;
+    var s = Math.min(1, Math.max(0.55, (window.innerHeight - 72) / 868));
+    root.style.setProperty('--desk-scale', String(Math.round(s * 1000) / 1000));
+    var wrap = document.querySelector('.phone-wrap');
+    if (wrap && !root.classList.contains('is-mobile')) {
+      wrap.style.setProperty('--fit', getComputedStyle(root).getPropertyValue('--desk-scale').trim() || String(s));
+    }
+  }
+  fitDesk();
+  window.addEventListener('resize', fitDesk);
+})();
+</script>
+</body>
+</html>
+

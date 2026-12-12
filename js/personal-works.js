@@ -1,16 +1,11 @@
 /**
- * 个人作品 — 样机展台（轮播 / 倾斜跟随）+ 「拿起」查看器（iframe 完整原型）
+ * 个人作品 — 多样机展台（轮播 / 倾斜跟随）+ 共用「拿起」查看器
  */
 (() => {
-  const showcase = document.querySelector(".pw-showcase");
   const viewer = document.getElementById("pwViewer");
-  if (!showcase || !viewer) return;
+  const showcases = [...document.querySelectorAll(".pw-showcase")];
+  if (!viewer || !showcases.length) return;
 
-  const stage = showcase.querySelector(".pw-stage");
-  const device = showcase.querySelector(".pw-device");
-  const phone = device.querySelector(".pw-phone");
-  const shots = [...showcase.querySelectorAll(".pw-shot")];
-  const tabs = [...showcase.querySelectorAll(".pw-screen-tab")];
   const frame = viewer.querySelector("iframe");
   const body = viewer.querySelector(".pw-viewer-body");
   const fly = viewer.querySelector(".pw-fly");
@@ -19,8 +14,10 @@
   const qrPop = viewer.querySelector(".pw-qr-pop");
   const qrBox = viewer.querySelector(".pw-qr-box");
   const retryBtn = viewer.querySelector("[data-pw-retry]");
-  const src = showcase.dataset.pwSrc;
-  const LOAD_TIMEOUT = 15000;
+  const titleNo = viewer.querySelector(".pw-viewer-title .pw-no");
+  const titleMain = viewer.querySelector(".pw-viewer-title b");
+  const newtabLinks = [...viewer.querySelectorAll("[data-track='personal_newtab'], .pw-fail-actions a")];
+  const LOAD_TIMEOUT = 20000;
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
@@ -28,120 +25,43 @@
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
-  let current = 0;
-  let inView = false;
+  let active = null;
   let state = "idle";
   let lastFocus = null;
   let frameReady = null;
 
-  /* ── 屏幕轮播 ── */
-  const screen = device.querySelector(".pw-screen");
-
-  function show(i, dir = 1) {
-    const next = (i + shots.length) % shots.length;
-    if (next === current) return;
-    const prev = current;
-    current = next;
-    screen.dataset.dir = dir < 0 ? "back" : "forward";
-    shots.forEach((s, k) => {
-      s.classList.remove("is-still");
-      s.classList.toggle("is-active", k === current);
-      s.classList.toggle("is-leaving", k === prev);
-    });
-    tabs.forEach((t, k) => {
-      const on = k === current;
-      t.setAttribute("aria-selected", on ? "true" : "false");
-      t.tabIndex = on ? 0 : -1;
-    });
+  function pauseAllCycles() {
+    showcases.forEach((sc) => sc._pw?.pauseCycle?.());
   }
 
-  /* 进度条与切换共用同一计时；离开视口 / 标签页隐藏 / 查看器打开时暂停 */
-  const CYCLE = 3400;
-  const HOLD = 9000;
-  const tablist = showcase.querySelector(".pw-screens");
-  let cycleTimer = 0;
-
-  const canCycle = () => !reduce.matches && inView && !document.hidden && state === "idle";
-
-  function schedule(delay = CYCLE) {
-    clearTimeout(cycleTimer);
-    tabs.forEach((t) => t.classList.remove("is-progress"));
-    tablist.classList.remove("is-paused");
-    if (!canCycle()) return;
-    const tab = tabs[current];
-    void tab.offsetWidth;
-    tab.style.setProperty("--pw-cycle", `${delay}ms`);
-    tab.classList.add("is-progress");
-    cycleTimer = setTimeout(() => {
-      show(current + 1);
-      schedule();
-    }, delay);
+  function resumeActiveCycle() {
+    showcases.forEach((sc) => sc._pw?.syncCycle?.());
   }
 
-  function pauseCycle() {
-    clearTimeout(cycleTimer);
-    tablist.classList.add("is-paused");
+  function bindViewerChrome(sc) {
+    const no = sc.dataset.pwNo || "No.01";
+    const name = sc.dataset.pwName || "交互原型";
+    const label = sc.dataset.pwLabel || name;
+    const src = sc.dataset.pwSrc || "";
+    viewer.setAttribute("aria-label", label);
+    viewer.classList.toggle("is-wealth", sc.classList.contains("pw-showcase--wealth"));
+    if (titleNo) titleNo.textContent = no;
+    if (titleMain) titleMain.textContent = name;
+    frame.title = label;
+    newtabLinks.forEach((a) => { a.href = src; });
   }
 
-  function syncCycle() {
-    if (canCycle()) schedule();
-    else pauseCycle();
-  }
-
-  tabs.forEach((t, k) => {
-    t.addEventListener("click", () => {
-      show(k, k < current ? -1 : 1);
-      schedule(HOLD);
-    });
-    t.addEventListener("keydown", (e) => {
-      const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-      if (!step) return;
-      e.preventDefault();
-      show(current + step, step);
-      schedule(HOLD);
-      tabs[current].focus();
-    });
-  });
-
-  new IntersectionObserver(([e]) => {
-    inView = e.isIntersecting;
-    syncCycle();
-  }, { threshold: 0.3 }).observe(showcase);
-  document.addEventListener("visibilitychange", syncCycle);
-
-  /* ── 倾斜跟随 ── */
-  function resetTilt() {
-    device.classList.remove("is-tracking");
-    ["--rx", "--ry", "--gx"].forEach((p) => device.style.removeProperty(p));
-  }
-
-  if (finePointer.matches) {
-    stage.addEventListener("pointermove", (e) => {
-      if (reduce.matches || state !== "idle") return;
-      const r = stage.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5;
-      const y = (e.clientY - r.top) / r.height - 0.5;
-      device.classList.add("is-tracking");
-      device.style.setProperty("--ry", `${(x * 14).toFixed(2)}deg`);
-      device.style.setProperty("--rx", `${(-y * 7 + 1).toFixed(2)}deg`);
-      device.style.setProperty("--gx", `${(30 + x * 70).toFixed(1)}%`);
-    });
-    stage.addEventListener("pointerleave", resetTilt);
-  }
-
-  /* ── iframe 预热 / 加载 ── */
-  function frameUrl() {
+  function frameUrl(src) {
     return src + (isNarrow() ? "?mobile=1" : "");
   }
 
-  function loadFrame() {
-    const url = frameUrl();
+  function loadFrame(src) {
+    const url = frameUrl(src);
     if (frameReady && frame.dataset.url === url) return frameReady;
     frame.dataset.url = url;
     frame.dataset.loaded = "";
     viewer.classList.remove("is-failed");
     frameReady = new Promise((resolve) => {
-      /* 弱网 / 网络受限（如微信内置浏览器）时兜底：超时或页面不是原型，则显示重试 */
       const timer = setTimeout(() => {
         if (frame.dataset.url !== url || frame.dataset.loaded) return;
         viewer.classList.add("is-failed");
@@ -157,7 +77,7 @@
           frame.contentWindow.addEventListener("keydown", (e) => {
             if (e.key === "Escape") close();
           });
-        } catch (err) { ok = true; /* 跨域时无法检查，按已加载处理 */ }
+        } catch (err) { ok = true; }
         viewer.classList.toggle("is-failed", !ok);
         resolve();
       }, { once: true });
@@ -174,27 +94,35 @@
     frame.removeAttribute("src");
   }
 
-  /* 重试：重新加载原型并重走启动页 */
   function retryFrame() {
+    if (!active) return;
     unloadFrame();
-    loadFrame();
+    loadFrame(active.dataset.pwSrc);
   }
   retryBtn?.addEventListener("click", retryFrame);
 
-  /* 悬停预载可能已播完启动页，交接时重播，保证每次都是「加载页 → 首页」 */
   function replayBoot() {
     try {
       const doc = frame.contentDocument;
       if (!doc || doc.documentElement.dataset.booting === "1") return;
-      doc.querySelector('[data-demo-act="boot"]')?.click();
+      doc.querySelector('[data-demo-act="boot"]')?.click()
+        || doc.querySelector('[data-route="__boot"]')?.click();
     } catch (err) { /* ignore */ }
   }
 
-  device.addEventListener("pointerenter", () => { if (state === "idle") loadFrame(); });
-  device.addEventListener("focus", () => { if (state === "idle") loadFrame(); });
+  function lockScroll(on) {
+    const de = document.documentElement;
+    if (on) {
+      const sw = innerWidth - de.clientWidth;
+      de.style.overflow = "hidden";
+      if (sw > 0) document.body.style.paddingRight = `${sw}px`;
+    } else {
+      de.style.overflow = "";
+      document.body.style.paddingRight = "";
+    }
+  }
 
-  /* ── 几何：展台手机 → 原型内手机 ── */
-  function startGeom() {
+  function startGeom(phone, device) {
     const r = phone.getBoundingClientRect();
     const cs = getComputedStyle(device);
     return {
@@ -252,29 +180,64 @@
     return fly.animate(frames, { duration: reverse ? 620 : 780, easing: EASE, fill: "forwards" });
   }
 
-  /* ── 滚动锁 ── */
-  function lockScroll(on) {
-    const de = document.documentElement;
-    if (on) {
-      const sw = innerWidth - de.clientWidth;
-      de.style.overflow = "hidden";
-      if (sw > 0) document.body.style.paddingRight = `${sw}px`;
-    } else {
-      de.style.overflow = "";
-      document.body.style.paddingRight = "";
-    }
+  function loadQrLib() {
+    if (typeof QRCode === "function") return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "js/qrcode.min.js";
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
   }
 
-  /* ── 打开 / 放回 ── */
-  async function open() {
-    if (state !== "idle") return;
-    state = "opening";
-    pauseCycle();
-    lastFocus = document.activeElement;
-    const ready = loadFrame();
+  function hideQr() {
+    qrPop.hidden = true;
+    qrBtn.setAttribute("aria-expanded", "false");
+  }
 
-    resetTilt();
-    const g = startGeom();
+  qrBtn.addEventListener("click", async () => {
+    if (!qrPop.hidden) { hideQr(); return; }
+    qrPop.hidden = false;
+    qrBtn.setAttribute("aria-expanded", "true");
+    qrBox.replaceChildren();
+    if (location.protocol === "file:") {
+      qrBox.textContent = "部署后可扫码";
+      return;
+    }
+    const src = active?.dataset.pwSrc || showcases[0].dataset.pwSrc;
+    const url = new URL(`${src}?mobile=1`, location.href).href;
+    try {
+      await loadQrLib();
+      // eslint-disable-next-line no-new
+      new QRCode(qrBox, {
+        text: url,
+        width: 128,
+        height: 128,
+        colorDark: "#0a0a0a",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M,
+      });
+    } catch (err) {
+      qrBox.textContent = url;
+    }
+  });
+
+  async function open(sc) {
+    if (state !== "idle") return;
+    active = sc;
+    const device = sc.querySelector(".pw-device");
+    const phone = device.querySelector(".pw-phone");
+    const src = sc.dataset.pwSrc;
+    bindViewerChrome(sc);
+    state = "opening";
+    pauseAllCycles();
+    lastFocus = document.activeElement;
+    const ready = loadFrame(src);
+
+    device.classList.remove("is-tracking");
+    ["--rx", "--ry", "--gx"].forEach((p) => device.style.removeProperty(p));
+    const g = startGeom(phone, device);
     lockScroll(true);
     viewer.classList.remove("is-live");
     viewer.classList.add("is-shown");
@@ -282,7 +245,6 @@
     viewer.inert = false;
     void viewer.offsetWidth;
     viewer.classList.add("is-open");
-
     device.classList.add("is-lifted");
 
     if (reduce.matches) {
@@ -308,12 +270,15 @@
 
   async function close() {
     if (state !== "open" && state !== "opening") return;
+    if (!active) return;
+    const device = active.querySelector(".pw-device");
+    const phone = device.querySelector(".pw-phone");
     state = "closing";
     hideQr();
     viewer.classList.remove("is-live");
 
     if (!reduce.matches) {
-      const g = startGeom();
+      const g = startGeom(phone, device);
       const t = targetGeom(g);
       fly.getAnimations().forEach((a) => a.cancel());
       fly.style.transform = "";
@@ -331,7 +296,7 @@
     }
 
     device.classList.remove("is-lifted");
-    viewer.classList.remove("is-shown");
+    viewer.classList.remove("is-shown", "is-wealth");
     viewer.setAttribute("aria-hidden", "true");
     viewer.inert = true;
     fly.getAnimations().forEach((a) => a.cancel());
@@ -340,57 +305,13 @@
     unloadFrame();
     lockScroll(false);
     state = "idle";
-    syncCycle();
+    active = null;
+    resumeActiveCycle();
     if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
   }
 
-  showcase.querySelectorAll("[data-pw-open]").forEach((el) => el.addEventListener("click", open));
   closeBtn.addEventListener("click", close);
 
-  /* ── 扫码 ── */
-  function loadQrLib() {
-    if (typeof QRCode === "function") return Promise.resolve();
-    return new Promise((resolve, reject) => {
-      const s = document.createElement("script");
-      s.src = "js/qrcode.min.js";
-      s.onload = resolve;
-      s.onerror = reject;
-      document.head.appendChild(s);
-    });
-  }
-
-  function hideQr() {
-    qrPop.hidden = true;
-    qrBtn.setAttribute("aria-expanded", "false");
-  }
-
-  qrBtn.addEventListener("click", async () => {
-    if (!qrPop.hidden) { hideQr(); return; }
-    qrPop.hidden = false;
-    qrBtn.setAttribute("aria-expanded", "true");
-    if (qrBox.childElementCount) return;
-    if (location.protocol === "file:") {
-      qrBox.textContent = "部署后可扫码";
-      return;
-    }
-    const url = new URL(`${src}?mobile=1`, location.href).href;
-    try {
-      await loadQrLib();
-      // eslint-disable-next-line no-new
-      new QRCode(qrBox, {
-        text: url,
-        width: 128,
-        height: 128,
-        colorDark: "#0a0a0a",
-        colorLight: "#ffffff",
-        correctLevel: QRCode.CorrectLevel.M,
-      });
-    } catch (err) {
-      qrBox.textContent = url;
-    }
-  });
-
-  /* ── 键盘：Esc 放回、Tab 圈在查看器内 ── */
   document.addEventListener("keydown", (e) => {
     if (state === "idle" || state === "closing") return;
     if (e.key === "Escape") {
@@ -408,4 +329,115 @@
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
+
+  function mountShowcase(showcase) {
+    const stage = showcase.querySelector(".pw-stage");
+    const device = showcase.querySelector(".pw-device");
+    const phone = device.querySelector(".pw-phone");
+    const shots = [...showcase.querySelectorAll(".pw-shot")];
+    const tabs = [...showcase.querySelectorAll(".pw-screen-tab")];
+    const screen = device.querySelector(".pw-screen");
+    const tablist = showcase.querySelector(".pw-screens");
+    const src = showcase.dataset.pwSrc;
+
+    let current = 0;
+    let inView = false;
+    let cycleTimer = 0;
+    const CYCLE = 3400;
+    const HOLD = 9000;
+
+    function show(i, dir = 1) {
+      if (!shots.length) return;
+      const next = (i + shots.length) % shots.length;
+      if (next === current) return;
+      const prev = current;
+      current = next;
+      screen.dataset.dir = dir < 0 ? "back" : "forward";
+      shots.forEach((s, k) => {
+        s.classList.remove("is-still");
+        s.classList.toggle("is-active", k === current);
+        s.classList.toggle("is-leaving", k === prev);
+      });
+      tabs.forEach((t, k) => {
+        const on = k === current;
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.tabIndex = on ? 0 : -1;
+      });
+    }
+
+    const canCycle = () => !reduce.matches && inView && !document.hidden && state === "idle";
+
+    function schedule(delay = CYCLE) {
+      clearTimeout(cycleTimer);
+      tabs.forEach((t) => t.classList.remove("is-progress"));
+      tablist?.classList.remove("is-paused");
+      if (!canCycle() || !tabs.length) return;
+      const tab = tabs[current];
+      void tab.offsetWidth;
+      tab.style.setProperty("--pw-cycle", `${delay}ms`);
+      tab.classList.add("is-progress");
+      cycleTimer = setTimeout(() => {
+        show(current + 1);
+        schedule();
+      }, delay);
+    }
+
+    function pauseCycle() {
+      clearTimeout(cycleTimer);
+      tablist?.classList.add("is-paused");
+    }
+
+    function syncCycle() {
+      if (canCycle()) schedule();
+      else pauseCycle();
+    }
+
+    tabs.forEach((t, k) => {
+      t.addEventListener("click", () => {
+        show(k, k < current ? -1 : 1);
+        schedule(HOLD);
+      });
+      t.addEventListener("keydown", (e) => {
+        const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        show(current + step, step);
+        schedule(HOLD);
+        tabs[current].focus();
+      });
+    });
+
+    new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting;
+      syncCycle();
+    }, { threshold: 0.3 }).observe(showcase);
+    document.addEventListener("visibilitychange", syncCycle);
+
+    if (finePointer.matches) {
+      stage.addEventListener("pointermove", (e) => {
+        if (reduce.matches || state !== "idle") return;
+        const r = stage.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        device.classList.add("is-tracking");
+        device.style.setProperty("--ry", `${(x * 14).toFixed(2)}deg`);
+        device.style.setProperty("--rx", `${(-y * 7 + 1).toFixed(2)}deg`);
+        device.style.setProperty("--gx", `${(30 + x * 70).toFixed(1)}%`);
+      });
+      stage.addEventListener("pointerleave", () => {
+        device.classList.remove("is-tracking");
+        ["--rx", "--ry", "--gx"].forEach((p) => device.style.removeProperty(p));
+      });
+    }
+
+    device.addEventListener("pointerenter", () => { if (state === "idle") loadFrame(src); });
+    device.addEventListener("focus", () => { if (state === "idle") loadFrame(src); });
+    showcase.querySelectorAll("[data-pw-open]").forEach((el) => {
+      el.addEventListener("click", () => open(showcase));
+    });
+
+    showcase._pw = { pauseCycle, syncCycle, phone };
+  }
+
+  showcases.forEach(mountShowcase);
 })();
