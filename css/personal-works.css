@@ -53,6 +53,19 @@
     linear-gradient(180deg, #100e0c 0%, #070605 100%);
 }
 
+.pw-showcase--growth {
+  --pw-accent: #c9a36e;
+  --pw-accent-2: #c97884;
+  --pw-accent-rgb: 201, 163, 110;
+  --pw-glow: rgba(201, 163, 110, 0.28);
+  --pw-glow-2: rgba(201, 120, 132, 0.16);
+  --pw-cta-ink: #1c1610;
+  background:
+    radial-gradient(ellipse 60% 70% at 26% 8%, rgba(201, 163, 110, 0.13), transparent 60%),
+    radial-gradient(ellipse 80% 60% at 50% 110%, rgba(201, 120, 132, 0.06), transparent 70%),
+    linear-gradient(180deg, #110f0d 0%, #080706 100%);
+}
+
 /* ── 展示区 ── */
 .pw-stage {
   position: relative;
