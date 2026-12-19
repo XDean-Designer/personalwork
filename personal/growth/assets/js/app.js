@@ -27,7 +27,7 @@
     '点评': 'dianping.png',
     '企业微信': 'wecom.png',
     '企微': 'wecom.png',
-    '微信支付': 'wechatpay.png',
+    '微信支付': 'wechatpay.svg',
     '微信': 'wechatpay.png',
     '支付宝': 'alipay.png',
     '待定': ''
