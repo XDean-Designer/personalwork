@@ -112,7 +112,7 @@ window.DX = (function () {
   ];
 
   return {
-    clinic: '澄光医美',
+    clinic: 'DeanX医美',
     branch: '静安院',
     boss: '薛鼎',
     bossPhoto: 'assets/img/avatars/xueding.jpg',

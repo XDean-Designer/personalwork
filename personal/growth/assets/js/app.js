@@ -33,6 +33,10 @@
     '待定': ''
   };
 
+  var TYPE_SHORT = {
+    urge: '催办', assign: '分配', arrive: '到院', pay: '尾款', follow: '回访', review: '评价', wake: '唤醒',
+    quote: '报价', rebook: '改约', repeat: '复购', recon: '对账', lead: '线索'
+  };
   var STAGE_COLORS = { '咨询中': 'var(--d-mist)', '已报价': 'var(--d-lav)', '待收款': 'var(--d-sand)', '已成交': 'var(--d-graph)' };
 
   function money(n) {
@@ -257,7 +261,7 @@
         face = '<b class="more-n num">+' + (n - MAX_SLOTS + 1) + '</b><span class="nm">更多</span>';
       } else {
         face = '<img class="tile-logo" src="' + logoSrc(t.channel) + '" alt="" />' +
-          '<span class="nm">' + (t.done ? '已处理' : (t.short || t.title.slice(0, 2))) + '</span>' +
+          '<span class="nm">' + (t.done ? '已处理' : (t.short || TYPE_SHORT[t.type] || '待办')) + '</span>' +
           (t.done ? '<i class="chk">' + CHECK_SVG + '</i>' : '') +
           (more ? '<i class="more-tag num">+' + (n - MAX_SLOTS) + '</i>' : '');
       }
@@ -540,6 +544,15 @@
       setTimeout(function () { visible.classList.remove('fade'); }, 400);
     }
     if (state.intro) playIntro();
+    if (state.swapDir) {
+      var fc = !top && state.tab === 'today' && !first ? $('#page-today .focus') : null;
+      if (fc) {
+        Array.prototype.forEach.call(fc.children, function (el, i) { el.style.setProperty('--j', i); });
+        fc.classList.add('swap-in-' + state.swapDir);
+        setTimeout(function () { fc.classList.remove('swap-in-l', 'swap-in-r'); }, 900);
+      }
+      state.swapDir = null;
+    }
     annotate(top ? top.name : state.tab);
   }
 
@@ -593,7 +606,9 @@
   function snapTo(index) {
     var n = D.todos.length;
     if (!n) { state.active = 0; state.rot = 0; render(); return; }
+    var prev = state.active;
     state.active = ((index % n) + n) % n;
+    if (prev !== state.active && !state.swapDir) state.swapDir = ((state.active - prev + n) % n) <= n / 2 ? 'l' : 'r';
     state.rot = -slotOfTodo(state.active) * slotStep();
     render();
   }
@@ -613,11 +628,19 @@
     var diff = ((((-slotOfTodo(idx) * step) - from) % 360) + 540) % 360 - 180;
     if (!ring || Math.abs(diff) < .5) { snapTo(idx); if (done) done(); return; }
     state.spinning = true;
+    var dur = 560 + Math.min(260, Math.abs(diff) * 1.4);
+    if (state.active !== idx) {
+      state.swapDir = diff < 0 ? 'l' : 'r';
+      var fc = $('#page-today .focus');
+      if (fc) {
+        fc.style.setProperty('--out-delay', Math.max(0, dur - 220) + 'ms');
+        fc.classList.add('swap-out-' + state.swapDir);
+      }
+    }
     state.active = idx;
     ring.classList.add('spin');
     $$('.tile.on', ring).forEach(function (t) { t.classList.remove('on'); });
     var t0 = performance.now();
-    var dur = 560 + Math.min(260, Math.abs(diff) * 1.4);
     function tick(now) {
       var p = Math.min(1, (now - t0) / dur);
       state.rot = from + diff * easeOutBack(p);

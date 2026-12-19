@@ -194,6 +194,7 @@
   --pw-in: 100%;
   --pw-out: -28%;
 }
+.pw-showcase--growth .pw-screen { aspect-ratio: 390 / 844; }
 .pw-screen[data-dir="back"] .pw-shot { --pw-in: -100%; --pw-out: 28%; }
 /* 推入式切换：新页完全覆盖旧页，避免半透明叠影 */
 .pw-shot.is-active {
